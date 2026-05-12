@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayed Elias's English Quest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0077be;
+            --secondary-blue: #00a8e8;
+            --sand-yellow: #f4d03f;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0077be 0%, #00c6ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            margin: 0;
+        }
+        .quest-font { font-family: 'Fredoka', sans-serif; }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 4px solid #fff;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 5s infinite ease-in;
+            z-index: 0;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .level-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .level-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            border-color: var(--primary-blue);
+            background-color: #f0f9ff;
+        }
+        .option-card.correct { background-color: #dcfce7; border-color: #22c55e; color: #166534; }
+        .option-card.wrong { background-color: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+        .progress-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f4d03f, #fbbf24);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div id="bubble-box"></div>
+
+    <div class="max-w-3xl w-full glass-panel overflow-hidden relative z-10">
+        
+        <!-- Header -->
+        <header class="bg-[#0077be] text-white p-6 text-center border-b-4 border-yellow-400">
+            <h1 class="text-3xl md:text-4xl font-bold quest-font tracking-wide">Elias's English Adventure! 🌊</h1>
+            <p class="text-blue-100 mt-1 font-medium italic">Al-Dair Primary Boys School - Grade 4</p>
+        </header>
+
+        <main class="p-6 md:p-10">
+            
+            <section id="start-screen" class="text-center">
+                <div class="mb-6 relative inline-block">
+                    <img src="https://placehold.co/150x150/0077be/ffffff?text=Elias" alt="Elias" class="w-32 h-32 rounded-full border-4 border-yellow-400 shadow-xl mx-auto">
+                    <span class="absolute -bottom-2 -right-2 text-4xl">🏅</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2 quest-font">Welcome, Sayed Elias!</h2>
+                <p class="text-gray-600 mb-8">Choose your challenge level to start the quest:</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div onclick="startLevel(0)" class="level-card bg-green-50 border-2 border-green-200 p-5 rounded-2xl">
+                        <div class="text-3xl mb-2">🐚</div>
+                        <h3 class="font-bold text-green-700">Level 1</h3>
+                        <p class="text-xs text-green-600">Listening Quest</p>
+                    </div>
+                    <div onclick="startLevel(1)" class="level-card bg-blue-50 border-2 border-blue-200 p-5 rounded-2xl">
+                        <div class="text-3xl mb-2">⛵</div>
+                        <h3 class="font-bold text-blue-700">Level 2</h3>
+                        <p class="text-xs text-blue-600">Reading Quest</p>
+                    </div>
+                    <div onclick="startLevel(2)" class="level-card bg-purple-50 border-2 border-purple-200 p-5 rounded-2xl">
+                        <div class="text-3xl mb-2">🦈</div>
+                        <h3 class="font-bold text-purple-700">Level 3</h3>
+                        <p class="text-xs text-purple-600">Expert Grammar</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="game-screen" class="hidden">
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-bold text-blue-600 uppercase tracking-widest" id="level-title">Level 1: Listening</span>
+                        <span class="text-sm font-bold text-gray-500" id="progress-text">Question 1/5</span>
+                    </div>
+                    <div class="progress-bar"><div id="bar-fill" class="progress-fill" style="width: 20%"></div></div>
+                </div>
+
+                <!-- Listening Section (Only for Level 1) -->
+                <div id="audio-section" class="hidden text-center bg-white border-2 border-blue-100 rounded-3xl p-6 mb-8 shadow-sm">
+                    <div id="audio-animation" class="hidden mb-4 flex justify-center space-x-1">
+                        <div class="w-2 h-8 bg-blue-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-12 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                        <div class="w-2 h-16 bg-blue-600 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    </div>
+                    <button id="play-btn" onclick="playAudio()" class="bg-blue-600 hover:bg-blue-700 text-white w-20 h-20 rounded-full flex flex-col items-center justify-center mx-auto transition-transform active:scale-95 shadow-lg border-4 border-blue-200">
+                        <span class="text-3xl">🔊</span>
+                        <span class="text-[10px] font-bold mt-1">LISTEN</span>
+                    </button>
+                    <p class="mt-3 text-blue-900 font-semibold quest-font text-sm">Click to hear the story about Elias!</p>
+                </div>
+
+                <!-- Reading Section (Only for Level 2) -->
+                <div id="reading-section" class="hidden bg-yellow-50 border-2 border-yellow-200 rounded-3xl p-6 mb-8 italic text-gray-700">
+                    <h4 class="font-bold text-yellow-800 not-italic mb-2">📖 Read carefully:</h4>
+                    <p id="reading-text" class="text-lg leading-relaxed"></p>
+                </div>
+
+                <!-- Question Area -->
+                <div id="question-container" class="transition-all">
+                    <h3 id="current-question" class="text-xl font-bold text-gray-800 mb-6 text-center">...</h3>
+                    <div id="options-grid" class="grid grid-cols-1 gap-4">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="result-screen" class="hidden text-center">
+                <div id="result-emoji" class="text-8xl mb-6">🏆</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2 quest-font">Excellent Work, Elias!</h2>
+                <p id="final-score" class="text-2xl text-blue-600 font-bold mb-8"></p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="backToMenu()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-bold shadow-lg transition-transform hover:scale-105">
+                        Back to Menu 🏠
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="bg-gray-50 p-4 text-center border-t border-gray-100">
+            <p class="text-xs text-gray-400 font-medium tracking-wide">Specially designed for Sayed Elias | Al-Dair Primary Boys School 🇧🇭</p>
+        </footer>
+    </div>
+
+    <!-- Feedback Message -->
+    <div id="feedback" class="fixed bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 rounded-2xl shadow-2xl transition-all transform translate-y-32 z-50 text-white font-bold text-xl"></div>
+
+    <script>
+        const gameLevels = [
+            {
+                title: "Level 1: Listening (Easy)",
+                type: "listening",
+                text: "Sayed Elias is a boy from Bahrain. He studies at Al-Dair Primary Boys School. He wakes up at six o’clock. He loves swimming in the sea with Ilya and Hadi. After swimming, he eats bread and cheese. English is his favorite lesson because it is fun.",
+                questions: [
+                    { q: "Where does Elias live?", o: ["Oman", "Bahrain", "Kuwait"], c: 1 },
+                    { q: "What time does he wake up?", o: ["Five o'clock", "Six o'clock", "Seven o'clock"], c: 1 },
+                    { q: "Who does he swim with?", o: ["His friends", "His teachers", "Ilya and Hadi"], c: 2 },
+                    { q: "What does he eat for breakfast?", o: ["Pizza", "Bread and cheese", "Cake"], c: 1 },
+                    { q: "Why does he like English?", o: ["Because it is fun", "Because it is hard", "Because it is long"], c: 0 }
+                ]
+            },
+            {
+                title: "Level 2: Reading (Medium)",
+                type: "reading",
+                text: "Every Saturday, Sayed Elias and his brothers, Ilya and Hadi, go to the beach in Al-Dair. The sea is blue and beautiful. Elias wears his blue goggles. Ilya swims very fast, and little Hadi plays in the sand. They see many small fish. Elias says, 'I want to be a professional swimmer one day!'",
+                questions: [
+                    { q: "When do they go to the beach?", o: ["Every Monday", "Every Saturday", "Every Friday"], c: 1 },
+                    { q: "What color are Elias's goggles?", o: ["Red", "Green", "Blue"], c: 2 },
+                    { q: "What does little Hadi do?", o: ["He swims fast", "He plays in the sand", "He sleeps"], c: 1 },
+                    { q: "What do they see in the water?", o: ["A shark", "Small fish", "A boat"], c: 1 },
+                    { q: "What is Elias's dream?", o: ["To be a doctor", "To be a professional swimmer", "To be a teacher"], c: 1 }
+                ]
+            },
+            {
+                title: "Level 3: Grammar (Hard)",
+                type: "grammar",
+                questions: [
+                    { q: "Sayed Elias ____ to Al-Dair School every day.", o: ["go", "goes", "going"], c: 1 },
+                    { q: "Yesterday, Elias and Ilya ____ in the sea.", o: ["swim", "swam", "swimming"], c: 1 },
+                    { q: "Hadi is ____ than his big brother Ilya.", o: ["small", "smaller", "smallest"], c: 1 },
+                    { q: "Elias ____ his breakfast at 7:00 AM.", o: ["eat", "eats", "ate"], c: 1 },
+                    { q: "Look! Elias and his brothers ____ now.", o: ["are swimming", "is swimming", "swims"], c: 0 }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let currentQIdx = 0;
+        let score = 0;
+
+        function startLevel(idx) {
+            currentLevel = idx;
+            currentQIdx = 0;
+            score = 0;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            const levelData = gameLevels[currentLevel];
+            document.getElementById('level-title').innerText = levelData.title;
+            
+            // Handle level types
+            document.getElementById('audio-section').classList.toggle('hidden', levelData.type !== 'listening');
+            document.getElementById('reading-section').classList.toggle('hidden', levelData.type !== 'reading');
+            
+            if (levelData.type === 'reading') {
+                document.getElementById('reading-text').innerText = levelData.text;
+            }
+
+            loadQuestion();
+        }
+
+        function playAudio() {
+            const btn = document.getElementById('play-btn');
+            const anim = document.getElementById('audio-animation');
+            window.speechSynthesis.cancel();
+            
+            const utter = new SpeechSynthesisUtterance(gameLevels[currentLevel].text);
+            utter.lang = 'en-US';
+            utter.rate = 0.85;
+
+            utter.onstart = () => {
+                btn.classList.add('bg-blue-400');
+                anim.classList.remove('hidden');
+            };
+            utter.onend = () => {
+                btn.classList.remove('bg-blue-400');
+                anim.classList.add('hidden');
+            };
+            window.speechSynthesis.speak(utter);
+        }
+
+        function loadQuestion() {
+            const levelData = gameLevels[currentLevel];
+            const qData = levelData.questions[currentQIdx];
+            
+            document.getElementById('current-question').innerText = qData.q;
+            document.getElementById('progress-text').innerText = `Question ${currentQIdx + 1}/${levelData.questions.length}`;
+            document.getElementById('bar-fill').style.width = `${((currentQIdx + 1) / levelData.questions.length) * 100}%`;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            qData.o.forEach((opt, index) => {
+                const btn = document.createElement('div');
+                btn.className = "option-card bg-white border-2 border-blue-100 p-4 rounded-2xl flex items-center shadow-sm font-bold text-gray-700";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-3 text-sm">${index + 1}</span>
+                    ${opt}
+                `;
+                btn.onclick = () => checkAnswer(index, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, el) {
+            const levelData = gameLevels[currentLevel];
+            const correctIdx = levelData.questions[currentQIdx].c;
+            const allCards = document.querySelectorAll('.option-card');
+            
+            allCards.forEach(c => c.style.pointerEvents = 'none');
+
+            if (idx === correctIdx) {
+                el.classList.add('correct');
+                score++;
+                showFeedback("Great Job, Elias! ⭐", "bg-green-500");
+            } else {
+                el.classList.add('wrong');
+                allCards[correctIdx].classList.add('correct');
+                showFeedback("Keep trying, Hero! ⚓", "bg-orange-400");
+            }
+
+            setTimeout(() => {
+                currentQIdx++;
+                if (currentQIdx < levelData.questions.length) {
+                    loadQuestion();
+                } else {
+                    showFinalResult();
+                }
+            }, 2000);
+        }
+
+        function showFinalResult() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const total = gameLevels[currentLevel].questions.length;
+            document.getElementById('final-score').innerText = `You scored ${score} out of ${total}!`;
+            
+            const emoji = document.getElementById('result-emoji');
+            if (score === total) emoji.innerText = "🏆🔥";
+            else if (score >= total/2) emoji.innerText = "🥈👍";
+            else emoji.innerText = "🥉💪";
+
+            const msg = `Well done, Sayed Elias! You finished ${gameLevels[currentLevel].title} with ${score} marks!`;
+            const utt = new SpeechSynthesisUtterance(msg);
+            utt.lang = 'en-US';
+            window.speechSynthesis.speak(utt);
+        }
+
+        function backToMenu() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function showFeedback(text, color) {
+            const fb = document.getElementById('feedback');
+            fb.innerText = text;
+            fb.className = `fixed bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 rounded-2xl shadow-2xl transition-all transform z-50 text-white font-bold text-xl ${color}`;
+            fb.style.transform = "translateX(-50%) translateY(0)";
+            setTimeout(() => fb.style.transform = "translateX(-50%) translateY(150px)", 1500);
+        }
+
+        function createBubbles() {
+            const box = document.getElementById('bubble-box');
+            box.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                const size = Math.random() * 50 + 15 + 'px';
+                b.style.width = size; b.style.height = size;
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.animationDuration = Math.random() * 4 + 3 + 's';
+                b.style.animationDelay = Math.random() * 5 + 's';
+                box.appendChild(b);
+            }
+        }
+
+        window.onload = () => {
+            createBubbles();
+            setInterval(createBubbles, 8000);
+        };
+    </script>
+</body>
+</html>
